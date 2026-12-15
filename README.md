@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/clrm2911/Network_Lab/actions/workflows/ci.yml/badge.svg)
 
-Networking Lab with services as DHCP, DNS, Web, Database, Load balancer
+Networking Lab with services like DHCP, DNS, Web, Database, Load balancer.
 
 ## Architecture
 
