@@ -1,0 +1,81 @@
+- name: Install Apache, PHP and openssl
+  ansible.builtin.apt:
+    name: [apache2, openssl, ssl-cert, php, libapache2-mod-php, php-mysql]
+    update_cache: true
+
+- name: Enable modules
+  community.general.apache2_module:
+    name: "{{ item }}"
+  loop: [ssl, rewrite, headers]
+  notify: Restart apache2
+
+- name: Create site directories
+  ansible.builtin.file:
+    path: "/var/www/{{ item }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: "0755"
+  loop:
+    - networkinglinux/public_html
+    - networkinglinux/logs
+    - intranet/public_html
+    - intranet/logs
+
+- name: Copy site content
+  ansible.builtin.copy:
+    src: "{{ services_dir }}/web/{{ item }}/"
+    dest: "/var/www/{{ item }}/public_html/"
+    owner: www-data
+    group: www-data
+    mode: "0644"
+    directory_mode: "0755"
+  loop: [networkinglinux, intranet]
+
+- name: Database connection file
+  ansible.builtin.template:
+    src: "{{ services_dir }}/web/db_connect.php.j2"
+    dest: /var/www/intranet/public_html/db_connect.php
+    owner: root
+    group: www-data
+    mode: "0640"
+
+- name: Self-signed certificate
+  ansible.builtin.command:
+    argv:
+      - openssl
+      - req
+      - -x509
+      - -nodes
+      - -days
+      - "365"
+      - -newkey
+      - rsa:2048
+      - -keyout
+      - /etc/ssl/private/networkinglinux.key
+      - -out
+      - /etc/ssl/certs/networkinglinux.crt
+      - -subj
+      - /CN=www.networkinglinux.com/O=NetworkingLinux/C=CO
+    creates: /etc/ssl/certs/networkinglinux.crt
+
+- name: Virtual hosts
+  ansible.builtin.copy:
+    src: "{{ services_dir }}/apache/{{ item }}"
+    dest: /etc/apache2/sites-available/
+    mode: "0644"
+  loop: [networkinglinux.conf, intranet.conf]
+  notify: Restart apache2
+
+- name: Enable sites
+  ansible.builtin.command: "a2ensite {{ item }}"
+  args:
+    creates: "/etc/apache2/sites-enabled/{{ item }}.conf"
+  loop: [networkinglinux, intranet]
+  notify: Restart apache2
+
+- name: Disable the default site
+  ansible.builtin.command: a2dissite 000-default
+  args:
+    removes: /etc/apache2/sites-enabled/000-default.conf
+  notify: Restart apache2

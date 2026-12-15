@@ -1,0 +1,13 @@
+- name: Install Apache
+  ansible.builtin.apt:
+    name: apache2
+    update_cache: true
+
+- name: Page identifying this backend
+  ansible.builtin.template:
+    src: "{{ services_dir }}/web/backends/index.html.j2"
+    dest: /var/www/html/index.html
+    mode: "0644"
+  vars:
+    backend_number: "{{ (inventory_hostname[-1]) | int }}"
+    backend_ip: "10.10.40.5{{ inventory_hostname[-1] }}"

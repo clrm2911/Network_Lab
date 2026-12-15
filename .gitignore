@@ -1,0 +1,4 @@
+.vagrant/
+ansible/group_vars/all/secrets.yml
+*.log
+*.pdf

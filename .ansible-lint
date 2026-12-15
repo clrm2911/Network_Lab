@@ -1,0 +1,3 @@
+offline: true
+exclude_paths:
+  - .github/

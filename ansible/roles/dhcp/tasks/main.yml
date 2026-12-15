@@ -1,0 +1,24 @@
+- name: Install isc-dhcp-server and SSH
+  ansible.builtin.apt:
+    name: [isc-dhcp-server, openssh-server]
+    update_cache: true
+
+- name: Configuration
+  ansible.builtin.copy:
+    src: "{{ services_dir }}/dhcp/dhcpd.conf"
+    dest: /etc/dhcp/dhcpd.conf
+    mode: "0644"
+    validate: dhcpd -t -cf %s
+  notify: Restart DHCP
+
+- name: Listen on the lab interface only
+  ansible.builtin.lineinfile:
+    path: /etc/default/isc-dhcp-server
+    regexp: '^INTERFACESv4='
+    line: 'INTERFACESv4="{{ lab_iface }}"'
+  notify: Restart DHCP
+
+- name: Enable service
+  ansible.builtin.service:
+    name: isc-dhcp-server
+    enabled: true

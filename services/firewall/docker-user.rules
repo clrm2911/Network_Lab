@@ -1,0 +1,5 @@
+# Docker-published ports bypass ufw, so the block lives in DOCKER-USER.
+*filter
+:DOCKER-USER - [0:0]
+-A DOCKER-USER -p tcp --dport 3306 -j DROP
+COMMIT

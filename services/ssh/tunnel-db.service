@@ -1,0 +1,13 @@
+# SSH tunnel from web1 to MySQL on db, using a forwarding-only account.
+[Unit]
+Description=Tunnel SSH a DB
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/ssh -N -i /root/.ssh/tunnel_db -o StrictHostKeyChecking=accept-new -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -L 3306:localhost:3306 tunnel@10.10.40.31
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,61 @@
+- name: Install Docker and ufw
+  ansible.builtin.apt:
+    name: [docker.io, python3-docker, ufw]
+    update_cache: true
+
+- name: Start Docker
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Create config directory
+  ansible.builtin.file:
+    path: /opt/mysql-init
+    state: directory
+    mode: "0755"
+
+- name: Initial schema (only read when the database is first created)
+  ansible.builtin.copy:
+    src: "{{ services_dir }}/mysql/init.sql"
+    dest: /opt/mysql-init/init.sql
+    mode: "0644"
+
+- name: Run MySQL, published on loopback only
+  community.docker.docker_container:
+    name: mysql-db
+    image: "{{ mysql_image }}"
+    restart_policy: unless-stopped
+    published_ports: ["127.0.0.1:3306:3306"]
+    env:
+      MYSQL_ROOT_PASSWORD: "{{ db_root_password }}"
+      MYSQL_DATABASE: "{{ db_name }}"
+      MYSQL_USER: "{{ db_user }}"
+      MYSQL_PASSWORD: "{{ db_password }}"
+    volumes:
+      - /opt/mysql-init:/docker-entrypoint-initdb.d:ro
+      - mysql-data:/var/lib/mysql
+  no_log: true
+
+- name: Allow SSH
+  community.general.ufw:
+    rule: allow
+    port: "22"
+    proto: tcp
+
+- name: Drop 3306 in DOCKER-USER (persisted through ufw)
+  ansible.builtin.blockinfile:
+    path: /etc/ufw/after.rules
+    block: "{{ lookup('ansible.builtin.file', services_dir ~ '/firewall/docker-user.rules') }}"
+  register: db_docker_rules
+
+- name: Enable ufw, deny everything else inbound
+  community.general.ufw:
+    state: enabled
+    default: deny
+    direction: incoming
+
+- name: Reload ufw after rule changes  # noqa: no-handler
+  community.general.ufw:
+    state: reloaded
+  when: db_docker_rules is changed

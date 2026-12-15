@@ -1,0 +1,10 @@
+# Load balancer workshop: vagrant up backend1 backend2 lb
+- name: Backends
+  hosts: backend1,backend2
+  become: true
+  roles: [backend]
+
+- name: Load balancer
+  hosts: lb
+  become: true
+  roles: [lb]

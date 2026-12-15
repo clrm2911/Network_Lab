@@ -1,0 +1,15 @@
+$TTL 604800
+@ IN SOA dns1.networkinglinux.com. admin.networkinglinux.com. (
+    2026052801 ; Serial
+    3600       ; Refresh
+    1800       ; Retry
+    604800     ; Expire
+    86400 )    ; Negative TTL
+
+@        IN NS  dns1.networkinglinux.com.
+@        IN NS  dns2.networkinglinux.com.
+dns1     IN A   10.10.40.20
+dns2     IN A   10.10.40.26
+www      IN A   10.10.40.41
+; intranet is served by web1, same as www.
+intranet IN A   10.10.40.41

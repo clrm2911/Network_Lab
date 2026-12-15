@@ -1,0 +1,27 @@
+- name: Test tools
+  ansible.builtin.apt:
+    name: [dnsutils, curl, netcat-openbsd]
+    update_cache: true
+
+# DNS comes from our DHCP only; the lab has no router at .1, so ignore that route.
+- name: Lab NIC uses DHCP
+  ansible.builtin.copy:
+    dest: /etc/netplan/99-lab.yaml
+    mode: "0600"
+    content: |
+      network:
+        version: 2
+        ethernets:
+          {{ nat_iface }}:
+            dhcp4: true
+            dhcp4-overrides: {use-dns: false, use-domains: false}
+          {{ lab_iface }}:
+            dhcp4: true
+            dhcp4-overrides: {use-routes: false, use-domains: true}
+  register: client_netplan
+
+- name: Apply netplan  # noqa: no-handler
+  ansible.builtin.command: netplan apply
+  when: client_netplan is changed
+  changed_when: true
+  tags: netplan_apply   # skipped by tests/, which has no networkd

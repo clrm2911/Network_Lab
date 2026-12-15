@@ -1,0 +1,6 @@
+zone "networkinglinux.com" {
+    type master;
+    file "/etc/bind/db.networkinglinux";
+    allow-transfer { 10.10.40.26; };
+    also-notify { 10.10.40.26; };
+};

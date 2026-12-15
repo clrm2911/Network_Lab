@@ -1,0 +1,30 @@
+# Final project. Order matters: db before web1 (tunnel), dhcp before client.
+- name: DNS primary and secondary
+  hosts: lab_dns
+  become: true
+  roles: [dns]
+
+- name: DB server (MySQL in Docker, firewall)
+  hosts: db
+  become: true
+  roles: [secrets, db]
+
+- name: Web server and SSH tunnel to the DB
+  hosts: web1
+  become: true
+  roles: [secrets, web, tunnel]
+
+- name: DHCP server
+  hosts: dhcp
+  become: true
+  roles: [dhcp]
+
+- name: Linux client
+  hosts: client
+  become: true
+  roles: [client]
+
+- name: File repository on the DHCP server
+  hosts: dhcp
+  become: true
+  roles: [repo]

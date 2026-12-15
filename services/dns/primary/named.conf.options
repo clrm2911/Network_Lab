@@ -1,0 +1,8 @@
+options {
+    directory "/var/cache/bind";
+    recursion yes;
+    allow-query { any; };
+    allow-transfer { 10.10.40.26; };
+    dnssec-validation no;
+    listen-on { any; };
+};

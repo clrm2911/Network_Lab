@@ -1,0 +1,15 @@
+<?php
+// DB Server is reached through the local end of the SSH tunnel (tunnel-db.service).
+// 127.0.0.1, not "localhost": mysqli would use a unix socket for "localhost".
+$host = "127.0.0.1";
+$port = 3306;
+$db   = "{{ db_name }}";
+$user = "{{ db_user }}";
+$pass = "{{ db_password }}";
+
+$conn = new mysqli($host, $user, $pass, $db, $port);
+
+if ($conn->connect_error) {
+    die("Error de conexión: " . $conn->connect_error);
+}
+?>

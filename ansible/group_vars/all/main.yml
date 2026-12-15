@@ -1,0 +1,7 @@
+services_dir: "{{ playbook_dir }}/../services"
+# Detected, since NIC names vary by box. Used on dhcp and client, which have two NICs: NAT (default route) and lab.
+nat_iface: "{{ ansible_facts.default_ipv4.interface }}"
+lab_iface: "{{ ansible_facts.interfaces | difference(['lo', nat_iface]) | sort | first }}"
+db_name: intranet_db
+db_user: intranet_user
+mysql_image: mysql:5.7   # end of life since 2023

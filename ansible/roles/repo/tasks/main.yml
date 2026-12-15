@@ -1,0 +1,21 @@
+- name: Repository directory in the lab user's home
+  ansible.builtin.file:
+    path: /home/vagrant/repositorio
+    state: directory
+    owner: vagrant
+    group: vagrant
+    mode: "0755"
+
+- name: Key pair for the client user
+  ansible.builtin.user:
+    name: vagrant
+    generate_ssh_key: true
+    ssh_key_type: ed25519
+    ssh_key_file: .ssh/id_ed25519
+  delegate_to: client
+  register: repo_client_key
+
+- name: Let the client scp to the repository
+  ansible.posix.authorized_key:
+    user: vagrant
+    key: "{{ repo_client_key.ssh_public_key }}"

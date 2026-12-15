@@ -1,0 +1,22 @@
+- name: Install Bind9
+  ansible.builtin.apt:
+    name: [bind9, bind9-utils]
+    update_cache: true
+
+- name: Install config for this server
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: /etc/bind/
+    mode: "0644"
+  with_fileglob: "{{ services_dir }}/dns/{{ 'primary' if inventory_hostname == 'dns1' else 'secondary' }}/*"
+  notify: Restart named
+
+- name: Check config
+  ansible.builtin.command: named-checkconf -z
+  changed_when: false
+
+- name: Enable named
+  ansible.builtin.service:
+    name: named
+    state: started
+    enabled: true
