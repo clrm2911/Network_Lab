@@ -2,11 +2,7 @@
 
 ![CI](https://github.com/clrm2911/Network_Lab/actions/workflows/ci.yml/badge.svg)
 
-Final project for *Networking con Linux* (Universidad del Norte, May 2026) by César Roa and two teammates,
-with the service workshops (DNS, SSH forwarding, load balancer) folded in,
-rebuilt as a lab you can recreate with Vagrant and Ansible.
-
-The original ran on physical lab PCs.
+Networking Lab with services as DHCP, DNS, Web, Database, Load balancer
 
 ## Architecture
 
