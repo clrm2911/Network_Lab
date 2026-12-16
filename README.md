@@ -2,7 +2,11 @@
 
 ![CI](https://github.com/clrm2911/Network_Lab/actions/workflows/ci.yml/badge.svg)
 
-Networking Lab with services like DHCP, DNS, Web, Database, Load balancer.
+A Linux network services lab (DHCP, primary/secondary DNS, HTTPS web server, MySQL behind an SSH tunnel and an Apache load balancer) built as Infrastructure as Code: Vagrant defines the VMs, Ansible roles configure them, and GitHub Actions tests every push by applying the playbooks to nine systemd containers.
+
+It started as a university networking assignment and was rebuilt as a reproducible project: `vagrant up` creates the lab and `tests/run.sh` checks every service, including failover.
+
+**Stack:** Ansible, Vagrant + VirtualBox, Ubuntu 24.04, Bind9, isc-dhcp-server, Apache + PHP, MySQL in Docker, ufw, systemd, GitHub Actions.
 
 ## Architecture
 
